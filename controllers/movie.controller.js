@@ -1,0 +1,175 @@
+import { Movie } from "../models/movie.model.js";
+import { STATUS_CODES } from "../utils/constants.js";
+
+export const createMovie = async (req, res) => {
+  try {
+    const {
+      name,
+      description,
+      casts,
+      trailerUrl,
+      lang,
+      releaseDate,
+      director,
+      releaseStatus,
+    } = req.body;
+
+    const movie = await Movie.create({
+      name,
+      description,
+      casts,
+      trailerUrl,
+      lang,
+      releaseDate,
+      director,
+      releaseStatus,
+    });
+
+    return res.status(STATUS_CODES.OK).json({
+      success: true,
+      data: movie,
+      message: "Created New Movie Successfully",
+    });
+  } catch (error) {
+    console.log("Error in createMovie", error.errors);
+
+    return res.status(STATUS_CODES.INTERNAL_SERVER_ERROR).json({
+      success: false,
+      message: `create Movie Error: ${error}`,
+    });
+  }
+};
+
+export const deleteMovie = async (req, res) => {
+  try {
+    const { movieId } = req.params;
+
+    const movie = await Movie.findById(movieId);
+
+    if (!movie) {
+      return res.status(STATUS_CODES.NOT_FOUND).json({
+        success: false,
+        message: "Movie not found",
+      });
+    }
+
+    await movie.deleteOne();
+
+    return res.status(STATUS_CODES.OK).json({
+      success: true,
+      message: "Movie deleted Successfully",
+    });
+  } catch (error) {
+    console.log("Error in deleteMovie", error);
+    return res.status(STATUS_CODES.INTERNAL_SERVER_ERROR).json({
+      success: false,
+      message: `deleteMovie Error: ${error}`,
+    });
+  }
+};
+
+export const getMovie = async (req, res) => {
+  try {
+    const { movieId } = req.params;
+
+    const movie = await Movie.findById(movieId);
+
+    if (!movie) {
+      return res.status(STATUS_CODES.NOT_FOUND).json({
+        success: false,
+        message: "Movie not found",
+      });
+    }
+
+    return res.status(STATUS_CODES.OK).json({
+      success: true,
+      data: movie,
+    });
+  } catch (error) {
+    console.log("Error in getMovie", error);
+    return res.status(STATUS_CODES.INTERNAL_SERVER_ERROR).json({
+      success: false,
+      message: `getMovie Error: ${error}`,
+    });
+  }
+};
+
+export const updateMovie = async (req, res) => {
+  try {
+    const { movieId } = req.params;
+    const {
+      name,
+      description,
+      casts,
+      trailerUrl,
+      lang,
+      releaseDate,
+      director,
+      releaseStatus,
+    } = req.body;
+
+    const movie = await Movie.findById(movieId);
+
+    if (!movie) {
+      return res.status(STATUS_CODES.NOT_FOUND).json({
+        success: false,
+        message: "Movie not found",
+      });
+    }
+
+    if (name) movie.name = name;
+    if (description) movie.description = description;
+    if (casts) movie.casts = casts;
+    if (trailerUrl) movie.trailerUrl = trailerUrl;
+    if (lang) movie.lang = lang;
+    if (releaseDate) movie.releaseDate = releaseDate;
+    if (director) movie.director = director;
+    if (releaseStatus) movie.releaseStatus = releaseStatus;
+
+    await movie.save();
+
+    return res.status(STATUS_CODES.OK).json({
+      success: true,
+      data: movie,
+      message: "Movie Updated Successfully",
+    });
+  } catch (error) {
+    console.log("Error in updateMovie", error);
+    return res.status(STATUS_CODES.INTERNAL_SERVER_ERROR).json({
+      success: false,
+      message: `updateMovie Error: ${error}`,
+    });
+  }
+};
+
+export const getMoviesByName = async (req, res) => {
+  try {
+    let query = {};
+
+    const { name } = req.query;
+
+    if (name) {
+      query.name = { $regex: name, $options: "i" };
+    }
+
+    const movies = await Movie.find(query);
+
+    if (!movies) {
+      return res.status(STATUS_CODES.BAD_REQUEST).json({
+        success: false,
+        message: "No movies found",
+      });
+    }
+
+    return res.status(STATUS_CODES.OK).json({
+      success: true,
+      data: movies,
+    });
+  } catch (error) {
+    console.log("Error in getMovies", error);
+    return res.status(STATUS_CODES.INTERNAL_SERVER_ERROR).json({
+      success: false,
+      message: `getMovies Error: ${error}`,
+    });
+  }
+};
